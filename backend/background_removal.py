@@ -2,15 +2,16 @@ import io
 import os
 from typing import Optional
 from PIL import Image, ImageOps
-from rembg import new_session, remove
 
-# Lazily initialized u2net session so the model is downloaded once and cached
+# Lazily initialized u2net session so startup is instant and model is cached
 _REMBG_SESSION = None
 
 
 def _get_session():
     global _REMBG_SESSION
     if _REMBG_SESSION is None:
+        from rembg import new_session
+
         model_name = os.environ.get("REMBG_MODEL", "u2net")
         # Uses CPUExecutionProvider automatically when no GPU is present
         _REMBG_SESSION = new_session(model_name)
@@ -40,6 +41,8 @@ def remove_background(
     Remove image background using rembg (U2-Net) and optionally composite onto
     a solid color or a custom background image.
     """
+    from rembg import remove
+
     session = _get_session()
     foreground = remove(img.convert("RGBA"), session=session)
 
